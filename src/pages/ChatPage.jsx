@@ -3,12 +3,17 @@ import { useQuery } from '@tanstack/react-query'
 import { Box, Center, Container, Loader, Paper } from '@mantine/core'
 import { fetchChannels, fetchMessages } from '../api/chatApi.js'
 import useAuthStore from '../store/authStore.js'
+import useUiStore from '../store/uiStore.js'
 import Navbar from '../components/Navbar.jsx'
 import ChannelsList from '../components/ChannelsList.jsx'
 import MessagesBox from '../components/MessagesBox.jsx'
+import AddChannelModal from '../components/modals/AddChannelModal.jsx'
+import RenameChannelModal from '../components/modals/RenameChannelModal.jsx'
+import RemoveChannelModal from '../components/modals/RemoveChannelModal.jsx'
 
 const ChatPage = () => {
   const logout = useAuthStore((state) => state.logout)
+  const modalType = useUiStore((state) => state.modal.type)
 
   const {
     data: channels = [],
@@ -54,6 +59,10 @@ const ChatPage = () => {
           <MessagesBox channels={channels} messages={messages} />
         </Paper>
       </Container>
+
+      {modalType === 'adding' && <AddChannelModal channels={channels} />}
+      {modalType === 'renaming' && <RenameChannelModal channels={channels} />}
+      {modalType === 'removing' && <RemoveChannelModal />}
     </Box>
   )
 }

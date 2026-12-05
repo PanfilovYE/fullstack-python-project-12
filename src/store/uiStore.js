@@ -1,11 +1,20 @@
 import { create } from 'zustand'
 
-const DEFAULT_CHANNEL_ID = '1'
+export const DEFAULT_CHANNEL_ID = '1'
 
 const useUiStore = create((set) => ({
   currentChannelId: DEFAULT_CHANNEL_ID,
+  modal: {
+    type: null,
+    channelId: null,
+  },
   setCurrentChannelId: (id) => set({ currentChannelId: id }),
-  resetUi: () => set({ currentChannelId: DEFAULT_CHANNEL_ID }),
+  openModal: (type, channelId = null) => set({ modal: { type, channelId } }),
+  closeModal: () => set({ modal: { type: null, channelId: null } }),
+  resetUi: () => set({
+    currentChannelId: DEFAULT_CHANNEL_ID,
+    modal: { type: null, channelId: null },
+  }),
 }))
 
 export default useUiStore

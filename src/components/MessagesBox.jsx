@@ -74,7 +74,7 @@ const MessagesBox = ({ channels, messages }) => {
       <ScrollArea flex={1} p="md">
         <Stack gap="xs">
           {channelMessages.map((message) => (
-            <Box key={message.id}>
+            <Box key={message.id} style={{ wordBreak: "break-word" }}>
               <Text span fw={700}>
                 {message.username}:{' '}
               </Text>

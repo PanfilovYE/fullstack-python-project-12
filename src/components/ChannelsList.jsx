@@ -1,37 +1,91 @@
-import { Box, Button, Group, ScrollArea, Stack, Text } from '@mantine/core'
+import { ActionIcon, Box, Button, Group, Menu, ScrollArea, Stack, Text } from '@mantine/core'
 import useUiStore from '../store/uiStore.js'
 
 const ChannelsList = ({ channels }) => {
   const currentChannelId = useUiStore((state) => state.currentChannelId)
   const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId)
+  const openModal = useUiStore((state) => state.openModal)
 
   return (
     <Box
       w={{ base: 200, sm: 260 }}
       bg="gray.0"
       p="md"
-      style={{ borderRight: '1px solid var(--mantine-color-gray-3)', display: 'flex', flexDirection: 'column' }}
+      style={{
+        borderRight: '1px solid var(--mantine-color-gray-3)',
+        display: 'flex',
+        flexDirection: 'column',
+        flexShrink: 0,
+      }}
     >
       <Group justify="space-between" mb="md">
         <Text fw={700} size="sm">
           Каналы
         </Text>
+        <Button
+          variant="outline"
+          size="compact-xs"
+          onClick={() => openModal('adding')}
+        >
+          +
+        </Button>
       </Group>
+
       <ScrollArea flex={1}>
         <Stack gap={4}>
           {channels.map((channel) => {
             const isActive = channel.id === currentChannelId
+            const variant = isActive ? 'filled' : 'subtle'
+            const color = isActive ? 'blue' : 'gray'
+
+            if (!channel.removable) {
+              return (
+                <Button
+                  key={channel.id}
+                  variant={variant}
+                  color={color}
+                  justify="flex-start"
+                  fullWidth
+                  onClick={() => setCurrentChannelId(channel.id)}
+                >
+                  <Text truncate># {channel.name}</Text>
+                </Button>
+              )
+            }
+
             return (
-              <Button
-                key={channel.id}
-                variant={isActive ? 'filled' : 'subtle'}
-                color={isActive ? 'blue' : 'gray'}
-                justify="flex-start"
-                fullWidth
-                onClick={() => setCurrentChannelId(channel.id)}
-              >
-                # {channel.name}
-              </Button>
+              <Button.Group key={channel.id} style={{ width: '100%' }}>
+                <Button
+                  variant={variant}
+                  color={color}
+                  justify="flex-start"
+                  flex={1}
+                  style={{ overflow: 'hidden' }}
+                  onClick={() => setCurrentChannelId(channel.id)}
+                >
+                  <Text truncate># {channel.name}</Text>
+                </Button>
+                <Menu position="bottom-end" withinPortal>
+                  <Menu.Target>
+                    <ActionIcon
+                      variant={variant}
+                      color={color}
+                      size="input-sm"
+                      aria-label="Управление каналом"
+                    >
+                      ▾
+                    </ActionIcon>
+                  </Menu.Target>
+                  <Menu.Dropdown>
+                    <Menu.Item color="red" onClick={() => openModal('removing', channel.id)}>
+                      Удалить
+                    </Menu.Item>
+                    <Menu.Item onClick={() => openModal('renaming', channel.id)}>
+                      Переименовать
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
+              </Button.Group>
             )
           })}
         </Stack>
