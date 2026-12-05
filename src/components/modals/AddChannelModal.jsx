@@ -1,5 +1,6 @@
 import { Button, Group, Modal, Stack, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { notifications } from '@mantine/notifications'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { createChannel } from '../../api/chatApi.js'
@@ -39,7 +40,17 @@ const AddChannelModal = ({ channels }) => {
         return [...oldChannels, newChannel]
       })
       setCurrentChannelId(newChannel.id)
+      notifications.show({
+        message: t('notifications.channelCreated'),
+        color: 'green',
+      })
       closeModal()
+    },
+    onError: () => {
+      notifications.show({
+        message: t('notifications.networkError'),
+        color: 'red',
+      })
     },
   })
 

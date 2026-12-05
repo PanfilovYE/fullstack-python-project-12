@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Box, Center, Container, Loader, Paper } from '@mantine/core'
+import { notifications } from '@mantine/notifications'
+import { useTranslation } from 'react-i18next'
 import { fetchChannels, fetchMessages } from '../api/chatApi.js'
 import useAuthStore from '../store/authStore.js'
 import useUiStore from '../store/uiStore.js'
@@ -12,6 +14,7 @@ import RenameChannelModal from '../components/modals/RenameChannelModal.jsx'
 import RemoveChannelModal from '../components/modals/RemoveChannelModal.jsx'
 
 const ChatPage = () => {
+  const { t } = useTranslation()
   const logout = useAuthStore((state) => state.logout)
   const modalType = useUiStore((state) => state.modal.type)
 
@@ -36,11 +39,19 @@ const ChatPage = () => {
   })
 
   useEffect(() => {
-    const status = channelsError?.response?.status ?? messagesError?.response?.status
-    if (status === 401) {
-      logout()
+    const activeError = channelsError ?? messagesError
+    if (!activeError) {
+      return
     }
-  }, [channelsError, messagesError, logout])
+    if (activeError.response?.status === 401) {
+      logout()
+    } else {
+      notifications.show({
+        message: t('notifications.fetchError'),
+        color: 'red',
+      })
+    }
+  }, [channelsError, messagesError, logout, t])
 
   if (isChannelsLoading || isMessagesLoading) {
     return (

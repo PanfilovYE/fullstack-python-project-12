@@ -68,6 +68,13 @@ export default {
         submit: 'Удалить',
       },
     },
+    notifications: {
+      channelCreated: 'Канал создан',
+      channelRenamed: 'Канал переименован',
+      channelRemoved: 'Канал удалён',
+      fetchError: 'Ошибка загрузки данных',
+      networkError: 'Ошибка соединения',
+    },
     validation: {
       required: 'Обязательное поле',
       range3to20: 'От 3 до 20 символов',

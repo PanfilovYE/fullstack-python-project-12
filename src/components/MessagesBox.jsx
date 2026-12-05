@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Box, Button, Group, ScrollArea, Stack, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { notifications } from '@mantine/notifications'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { sendMessage } from '../api/chatApi.js'
@@ -56,7 +57,10 @@ const MessagesBox = ({ channels, messages }) => {
       form.reset()
       inputRef.current?.focus()
     } catch {
-      // При сетевой ошибке текст остаётся в поле для повторной отправки
+      notifications.show({
+        message: t('notifications.networkError'),
+        color: 'red',
+      })
     } finally {
       setIsSending(false)
     }

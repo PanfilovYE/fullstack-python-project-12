@@ -1,4 +1,5 @@
 import { Button, Group, Modal, Stack, Text } from '@mantine/core'
+import { notifications } from '@mantine/notifications'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { removeChannel } from '../../api/chatApi.js'
@@ -24,7 +25,17 @@ const RemoveChannelModal = () => {
       if (currentChannelId === channelId) {
         setCurrentChannelId(DEFAULT_CHANNEL_ID)
       }
+      notifications.show({
+        message: t('notifications.channelRemoved'),
+        color: 'green',
+      })
       closeModal()
+    },
+    onError: () => {
+      notifications.show({
+        message: t('notifications.networkError'),
+        color: 'red',
+      })
     },
   })
 

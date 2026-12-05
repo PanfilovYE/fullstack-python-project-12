@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Button, Group, Modal, Stack, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { notifications } from '@mantine/notifications'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { renameChannel } from '../../api/chatApi.js'
@@ -46,7 +47,17 @@ const RenameChannelModal = ({ channels }) => {
       queryClient.setQueryData(['channels'], (oldChannels = []) =>
         oldChannels.map((ch) => (ch.id === updatedChannel.id ? updatedChannel : ch)),
       )
+      notifications.show({
+        message: t('notifications.channelRenamed'),
+        color: 'green',
+      })
       closeModal()
+    },
+    onError: () => {
+      notifications.show({
+        message: t('notifications.networkError'),
+        color: 'red',
+      })
     },
   })
 
