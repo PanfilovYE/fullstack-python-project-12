@@ -29,8 +29,10 @@ const MessagesBox = ({ channels, messages }) => {
   })
 
   useEffect(() => {
-    inputRef.current?.focus()
-  }, [currentChannelId])
+    if (!isSending) {
+      inputRef.current?.focus()
+    }
+  }, [currentChannelId, isSending])
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -57,7 +59,6 @@ const MessagesBox = ({ channels, messages }) => {
         return [...oldMessages, savedMessage]
       })
       form.reset()
-      inputRef.current?.focus()
     } catch {
       notifications.show({
         message: t('notifications.networkError'),

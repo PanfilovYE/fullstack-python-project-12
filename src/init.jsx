@@ -1,5 +1,6 @@
 import '@mantine/core/styles.css'
 import '@mantine/notifications/styles.css'
+import * as Sentry from '@sentry/react'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { MantineProvider } from '@mantine/core'
@@ -10,7 +11,17 @@ import resources from './locales/ru.js'
 import useUiStore, { DEFAULT_CHANNEL_ID } from './store/uiStore.js'
 import App from './App.jsx'
 
+const DEFAULT_SENTRY_DSN = 'https://bugsink.com'
+
 const init = async (socket) => {
+  const sentryDsn = import.meta.env.VITE_SENTRY_DSN || DEFAULT_SENTRY_DSN
+  if (sentryDsn) {
+    Sentry.init({
+      dsn: sentryDsn,
+      environment: import.meta.env.MODE,
+    })
+  }
+
   filter.clearList()
   filter.add(filter.getDictionary('en'))
   filter.add(filter.getDictionary('ru'))
@@ -73,14 +84,16 @@ const init = async (socket) => {
   })
 
   return (
-    <I18nextProvider i18n={i18n}>
-      <QueryClientProvider client={queryClient}>
-        <MantineProvider>
-          <Notifications position="top-right" />
-          <App socket={socket} />
-        </MantineProvider>
-      </QueryClientProvider>
-    </I18nextProvider>
+    <Sentry.ErrorBoundary fallback={<p>Произошла непредвиденная ошибка</p>}>
+      <I18nextProvider i18n={i18n}>
+        <QueryClientProvider client={queryClient}>
+          <MantineProvider>
+            <Notifications position="top-right" />
+            <App socket={socket} />
+          </MantineProvider>
+        </QueryClientProvider>
+      </I18nextProvider>
+    </Sentry.ErrorBoundary>
   )
 }
 
