@@ -2,7 +2,7 @@ meta:
   environment: node
   toolchain:
     name: npm
-    version: 20
+    version: 22
 
 build:
   additionalCommands: npm run build
@@ -10,6 +10,5 @@ build:
     "*": /
 
 run:
-  scriptName: node_modules/.bin/start-server
-  scriptArguments: -s ./dist
-  persistenceMount: /data
+  command: npx start-server -s ./dist -p 5001
+  containerPort: 5001
