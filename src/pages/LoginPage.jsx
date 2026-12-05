@@ -66,7 +66,6 @@ const LoginPage = () => {
                 <TextInput
                   label={t('login.username')}
                   placeholder={t('login.username')}
-                  required
                   data-autofocus
                   disabled={isSubmitting}
                   error={Boolean(authError)}
@@ -75,7 +74,6 @@ const LoginPage = () => {
                 <PasswordInput
                   label={t('login.password')}
                   placeholder={t('login.password')}
-                  required
                   disabled={isSubmitting}
                   error={Boolean(authError)}
                   {...form.getInputProps('password')}
