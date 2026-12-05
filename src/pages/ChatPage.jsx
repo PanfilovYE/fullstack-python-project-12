@@ -1,9 +1,19 @@
-import { Container, Title } from '@mantine/core'
+import { Button, Container, Group, Title } from '@mantine/core'
+import useAuthStore from '../store/authStore.js'
 
-const ChatPage = () => (
-  <Container py="xl">
-    <Title order={1}>Hexlet Chat</Title>
-  </Container>
-)
+const ChatPage = () => {
+  const logout = useAuthStore((state) => state.logout)
+
+  return (
+    <Container py="md">
+      <Group justify="space-between" mb="xl">
+        <Title order={3}>Hexlet Chat</Title>
+        <Button variant="outline" onClick={logout}>
+          Выйти
+        </Button>
+      </Group>
+    </Container>
+  )
+}
 
 export default ChatPage
