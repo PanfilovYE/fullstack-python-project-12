@@ -1,10 +1,12 @@
 import { Button, Group, Modal, Stack, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { createChannel } from '../../api/chatApi.js'
 import useUiStore from '../../store/uiStore.js'
 
 const AddChannelModal = ({ channels }) => {
+  const { t } = useTranslation()
   const closeModal = useUiStore((state) => state.closeModal)
   const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId)
   const queryClient = useQueryClient()
@@ -17,10 +19,10 @@ const AddChannelModal = ({ channels }) => {
       name: (value) => {
         const trimmed = value.trim()
         if (trimmed.length < 3 || trimmed.length > 20) {
-          return 'От 3 до 20 символов'
+          return t('validation.range3to20')
         }
         if (channels.some((ch) => ch.name === trimmed)) {
-          return 'Должно быть уникальным'
+          return t('validation.unique')
         }
         return null
       },
@@ -46,21 +48,21 @@ const AddChannelModal = ({ channels }) => {
   })
 
   return (
-    <Modal opened onClose={closeModal} title="Добавить канал">
+    <Modal opened onClose={closeModal} title={t('modals.add.title')}>
       <form onSubmit={handleSubmit}>
         <Stack>
           <TextInput
-            label="Имя канала"
+            label={t('modals.add.inputLabel')}
             data-autofocus
             disabled={mutation.isPending}
             {...form.getInputProps('name')}
           />
           <Group justify="flex-end">
             <Button variant="default" onClick={closeModal} disabled={mutation.isPending}>
-              Отменить
+              {t('modals.add.cancel')}
             </Button>
             <Button type="submit" loading={mutation.isPending}>
-              Отправить
+              {t('modals.add.submit')}
             </Button>
           </Group>
         </Stack>

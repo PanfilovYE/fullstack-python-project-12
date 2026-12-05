@@ -1,9 +1,11 @@
 import { Button, Group, Modal, Stack, Text } from '@mantine/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { removeChannel } from '../../api/chatApi.js'
 import useUiStore, { DEFAULT_CHANNEL_ID } from '../../store/uiStore.js'
 
 const RemoveChannelModal = () => {
+  const { t } = useTranslation()
   const channelId = useUiStore((state) => state.modal.channelId)
   const currentChannelId = useUiStore((state) => state.currentChannelId)
   const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId)
@@ -27,19 +29,19 @@ const RemoveChannelModal = () => {
   })
 
   return (
-    <Modal opened onClose={closeModal} title="Удалить канал">
+    <Modal opened onClose={closeModal} title={t('modals.remove.title')}>
       <Stack>
-        <Text>Уверены?</Text>
+        <Text>{t('modals.remove.body')}</Text>
         <Group justify="flex-end">
           <Button variant="default" onClick={closeModal} disabled={mutation.isPending}>
-            Отменить
+            {t('modals.remove.cancel')}
           </Button>
           <Button
             color="red"
             onClick={() => mutation.mutate(channelId)}
             loading={mutation.isPending}
           >
-            Удалить
+            {t('modals.remove.submit')}
           </Button>
         </Group>
       </Stack>

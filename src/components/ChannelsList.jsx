@@ -1,7 +1,9 @@
 import { ActionIcon, Box, Button, Group, Menu, ScrollArea, Stack, Text } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
 import useUiStore from '../store/uiStore.js'
 
 const ChannelsList = ({ channels }) => {
+  const { t } = useTranslation()
   const currentChannelId = useUiStore((state) => state.currentChannelId)
   const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId)
   const openModal = useUiStore((state) => state.openModal)
@@ -20,14 +22,14 @@ const ChannelsList = ({ channels }) => {
     >
       <Group justify="space-between" mb="md">
         <Text fw={700} size="sm">
-          Каналы
+          {t('channels.title')}
         </Text>
         <Button
           variant="outline"
           size="compact-xs"
           onClick={() => openModal('adding')}
         >
-          +
+          {t('channels.addButton')}
         </Button>
       </Group>
 
@@ -71,17 +73,17 @@ const ChannelsList = ({ channels }) => {
                       variant={variant}
                       color={color}
                       size="input-sm"
-                      aria-label="Управление каналом"
+                      aria-label={t('channels.manageAriaLabel')}
                     >
                       ▾
                     </ActionIcon>
                   </Menu.Target>
                   <Menu.Dropdown>
                     <Menu.Item color="red" onClick={() => openModal('removing', channel.id)}>
-                      Удалить
+                      {t('channels.remove')}
                     </Menu.Item>
                     <Menu.Item onClick={() => openModal('renaming', channel.id)}>
-                      Переименовать
+                      {t('channels.rename')}
                     </Menu.Item>
                   </Menu.Dropdown>
                 </Menu>

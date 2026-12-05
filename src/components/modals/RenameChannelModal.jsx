@@ -2,10 +2,12 @@ import { useEffect, useRef } from 'react'
 import { Button, Group, Modal, Stack, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { renameChannel } from '../../api/chatApi.js'
 import useUiStore from '../../store/uiStore.js'
 
 const RenameChannelModal = ({ channels }) => {
+  const { t } = useTranslation()
   const channelId = useUiStore((state) => state.modal.channelId)
   const closeModal = useUiStore((state) => state.closeModal)
   const queryClient = useQueryClient()
@@ -21,10 +23,10 @@ const RenameChannelModal = ({ channels }) => {
       name: (value) => {
         const trimmed = value.trim()
         if (trimmed.length < 3 || trimmed.length > 20) {
-          return 'От 3 до 20 символов'
+          return t('validation.range3to20')
         }
         if (channels.some((ch) => ch.name === trimmed && ch.id !== channelId)) {
-          return 'Должно быть уникальным'
+          return t('validation.unique')
         }
         return null
       },
@@ -53,22 +55,22 @@ const RenameChannelModal = ({ channels }) => {
   })
 
   return (
-    <Modal opened onClose={closeModal} title="Переименовать канал">
+    <Modal opened onClose={closeModal} title={t('modals.rename.title')}>
       <form onSubmit={handleSubmit}>
         <Stack>
           <TextInput
             ref={inputRef}
-            label="Имя канала"
+            label={t('modals.rename.inputLabel')}
             data-autofocus
             disabled={mutation.isPending}
             {...form.getInputProps('name')}
           />
           <Group justify="flex-end">
             <Button variant="default" onClick={closeModal} disabled={mutation.isPending}>
-              Отменить
+              {t('modals.rename.cancel')}
             </Button>
             <Button type="submit" loading={mutation.isPending}>
-              Отправить
+              {t('modals.rename.submit')}
             </Button>
           </Group>
         </Stack>

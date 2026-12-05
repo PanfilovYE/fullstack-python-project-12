@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Box, Button, Group, ScrollArea, Stack, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { sendMessage } from '../api/chatApi.js'
 import useAuthStore from '../store/authStore.js'
 import useUiStore from '../store/uiStore.js'
 
 const MessagesBox = ({ channels, messages }) => {
+  const { t } = useTranslation()
   const [isSending, setIsSending] = useState(false)
   const inputRef = useRef(null)
   const messagesEndRef = useRef(null)
@@ -67,14 +69,14 @@ const MessagesBox = ({ channels, messages }) => {
           # {currentChannel?.name ?? ''}
         </Text>
         <Text c="dimmed" size="xs">
-          {channelMessages.length} сообщений
+          {t('messages.count', { count: channelMessages.length })}
         </Text>
       </Box>
 
       <ScrollArea flex={1} p="md">
         <Stack gap="xs">
           {channelMessages.map((message) => (
-            <Box key={message.id} style={{ wordBreak: "break-word" }}>
+            <Box key={message.id} style={{ wordBreak: 'break-word' }}>
               <Text span fw={700}>
                 {message.username}:{' '}
               </Text>
@@ -91,13 +93,13 @@ const MessagesBox = ({ channels, messages }) => {
             <TextInput
               ref={inputRef}
               flex={1}
-              placeholder="Введите сообщение..."
-              aria-label="Новое сообщение"
+              placeholder={t('messages.inputPlaceholder')}
+              aria-label={t('messages.inputAriaLabel')}
               disabled={isSending}
               {...form.getInputProps('body')}
             />
             <Button type="submit" loading={isSending} disabled={!form.values.body.trim()}>
-              Отправить
+              {t('messages.send')}
             </Button>
           </Group>
         </form>

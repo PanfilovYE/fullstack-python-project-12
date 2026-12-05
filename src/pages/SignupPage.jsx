@@ -14,11 +14,13 @@ import {
   Title,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { useTranslation } from 'react-i18next'
 import { signupUser } from '../api/chatApi.js'
 import useAuthStore from '../store/authStore.js'
 import Navbar from '../components/Navbar.jsx'
 
 const SignupPage = () => {
+  const { t } = useTranslation()
   const [signupError, setSignupError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const login = useAuthStore((state) => state.login)
@@ -34,28 +36,28 @@ const SignupPage = () => {
       username: (value) => {
         const trimmed = value.trim()
         if (!trimmed) {
-          return 'Обязательное поле'
+          return t('validation.required')
         }
         if (trimmed.length < 3 || trimmed.length > 20) {
-          return 'От 3 до 20 символов'
+          return t('validation.range3to20')
         }
         return null
       },
       password: (value) => {
         if (!value) {
-          return 'Обязательное поле'
+          return t('validation.required')
         }
         if (value.length < 6) {
-          return 'Не менее 6 символов'
+          return t('validation.min6')
         }
         return null
       },
       confirmPassword: (value, values) => {
         if (!value) {
-          return 'Обязательное поле'
+          return t('validation.required')
         }
         if (value !== values.password) {
-          return 'Пароли должны совпадать'
+          return t('validation.mustMatch')
         }
         return null
       },
@@ -74,9 +76,9 @@ const SignupPage = () => {
       navigate('/')
     } catch (error) {
       if (error.response?.status === 409) {
-        setSignupError('Такой пользователь уже существует')
+        setSignupError(t('signup.userExists'))
       } else {
-        setSignupError('Ошибка соединения')
+        setSignupError(t('signup.networkError'))
       }
     } finally {
       setIsSubmitting(false)
@@ -90,26 +92,26 @@ const SignupPage = () => {
         <Container size={420} w="100%">
           <Paper withBorder shadow="md" p={30} radius="md">
             <Title order={2} ta="center" mb="lg">
-              Регистрация
+              {t('signup.title')}
             </Title>
             <form onSubmit={handleSubmit}>
               <Stack>
                 <TextInput
-                  label="Имя пользователя"
-                  placeholder="От 3 до 20 символов"
+                  label={t('signup.username')}
+                  placeholder={t('signup.usernamePlaceholder')}
                   data-autofocus
                   disabled={isSubmitting}
                   {...form.getInputProps('username')}
                 />
                 <PasswordInput
-                  label="Пароль"
-                  placeholder="Не менее 6 символов"
+                  label={t('signup.password')}
+                  placeholder={t('signup.passwordPlaceholder')}
                   disabled={isSubmitting}
                   {...form.getInputProps('password')}
                 />
                 <PasswordInput
-                  label="Подтвердите пароль"
-                  placeholder="Пароли должны совпадать"
+                  label={t('signup.confirmPassword')}
+                  placeholder={t('signup.confirmPasswordPlaceholder')}
                   disabled={isSubmitting}
                   {...form.getInputProps('confirmPassword')}
                 />
@@ -119,14 +121,14 @@ const SignupPage = () => {
                   </Text>
                 )}
                 <Button type="submit" fullWidth mt="md" loading={isSubmitting}>
-                  Зарегистрироваться
+                  {t('signup.submit')}
                 </Button>
               </Stack>
             </form>
             <Text ta="center" mt="md" size="sm">
-              Уже есть аккаунт?{' '}
+              {t('signup.hasAccount')}{' '}
               <Anchor component={Link} to="/login">
-                Войти
+                {t('signup.loginLink')}
               </Anchor>
             </Text>
           </Paper>

@@ -14,11 +14,13 @@ import {
   Title,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { useTranslation } from 'react-i18next'
 import { loginUser } from '../api/chatApi.js'
 import useAuthStore from '../store/authStore.js'
 import Navbar from '../components/Navbar.jsx'
 
 const LoginPage = () => {
+  const { t } = useTranslation()
   const [authError, setAuthError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const login = useAuthStore((state) => state.login)
@@ -40,9 +42,9 @@ const LoginPage = () => {
       navigate('/')
     } catch (error) {
       if (error.response?.status === 401) {
-        setAuthError('Неверные имя пользователя или пароль')
+        setAuthError(t('login.authFailed'))
       } else {
-        setAuthError('Ошибка соединения')
+        setAuthError(t('login.networkError'))
       }
     } finally {
       setIsSubmitting(false)
@@ -56,13 +58,13 @@ const LoginPage = () => {
         <Container size={420} w="100%">
           <Paper withBorder shadow="md" p={30} radius="md">
             <Title order={2} ta="center" mb="lg">
-              Войти
+              {t('login.title')}
             </Title>
             <form onSubmit={handleSubmit}>
               <Stack>
                 <TextInput
-                  label="Ваш ник"
-                  placeholder="Ваш ник"
+                  label={t('login.username')}
+                  placeholder={t('login.username')}
                   required
                   data-autofocus
                   disabled={isSubmitting}
@@ -70,8 +72,8 @@ const LoginPage = () => {
                   {...form.getInputProps('username')}
                 />
                 <PasswordInput
-                  label="Пароль"
-                  placeholder="Пароль"
+                  label={t('login.password')}
+                  placeholder={t('login.password')}
                   required
                   disabled={isSubmitting}
                   error={Boolean(authError)}
@@ -83,14 +85,14 @@ const LoginPage = () => {
                   </Text>
                 )}
                 <Button type="submit" fullWidth mt="md" loading={isSubmitting}>
-                  Войти
+                  {t('login.submit')}
                 </Button>
               </Stack>
             </form>
             <Text ta="center" mt="md" size="sm">
-              Нет аккаунта?{' '}
+              {t('login.noAccount')}{' '}
               <Anchor component={Link} to="/signup">
-                Регистрация
+                {t('login.signupLink')}
               </Anchor>
             </Text>
           </Paper>
