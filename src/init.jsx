@@ -11,7 +11,7 @@ import resources from './locales/ru.js'
 import useUiStore, { DEFAULT_CHANNEL_ID } from './store/uiStore.js'
 import App from './App.jsx'
 
-const DEFAULT_SENTRY_DSN = 'https://bugsink.com'
+const DEFAULT_SENTRY_DSN = "https://99f039d601524f0eae74f6ba959bf284@panfilovye.bugsink.com/1"
 
 const init = async (socket) => {
   const sentryDsn = import.meta.env.VITE_SENTRY_DSN || DEFAULT_SENTRY_DSN
@@ -19,6 +19,7 @@ const init = async (socket) => {
     Sentry.init({
       dsn: sentryDsn,
       environment: import.meta.env.MODE,
+      sendClientReports: false,
     })
   }
 
