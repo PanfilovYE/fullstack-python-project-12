@@ -1,8 +1,9 @@
-import { create } from 'zustand'
+import { createContext, useContext } from 'react'
+import { createStore, useStore } from 'zustand'
 
 export const DEFAULT_CHANNEL_ID = '1'
 
-const useUiStore = create((set) => ({
+export const createUiStore = () => createStore((set) => ({
   currentChannelId: DEFAULT_CHANNEL_ID,
   modal: {
     type: null,
@@ -16,5 +17,15 @@ const useUiStore = create((set) => ({
     modal: { type: null, channelId: null },
   }),
 }))
+
+export const UiStoreContext = createContext(null)
+
+export const useUiStore = (selector) => {
+  const store = useContext(UiStoreContext)
+  if (!store) {
+    throw new Error('UiStoreContext is not provided')
+  }
+  return useStore(store, selector)
+}
 
 export default useUiStore

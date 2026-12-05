@@ -5,12 +5,13 @@ import { notifications } from '@mantine/notifications'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import filter from 'leo-profanity'
-import { sendMessage } from '../api/chatApi.js'
+import { useApi } from '../api/chatApi.js'
 import useAuthStore from '../store/authStore.js'
 import useUiStore from '../store/uiStore.js'
 
 const MessagesBox = ({ channels, messages }) => {
   const { t } = useTranslation()
+  const { sendMessage } = useApi()
   const [isSending, setIsSending] = useState(false)
   const inputRef = useRef(null)
   const messagesEndRef = useRef(null)

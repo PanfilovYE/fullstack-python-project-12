@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Box, Center, Container, Loader, Paper } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useTranslation } from 'react-i18next'
-import { fetchChannels, fetchMessages } from '../api/chatApi.js'
+import { useApi } from '../api/chatApi.js'
 import useAuthStore from '../store/authStore.js'
 import useUiStore from '../store/uiStore.js'
 import Navbar from '../components/Navbar.jsx'
@@ -15,6 +15,7 @@ import RemoveChannelModal from '../components/modals/RemoveChannelModal.jsx'
 
 const ChatPage = () => {
   const { t } = useTranslation()
+  const { fetchChannels, fetchMessages } = useApi()
   const logout = useAuthStore((state) => state.logout)
   const modalType = useUiStore((state) => state.modal.type)
 

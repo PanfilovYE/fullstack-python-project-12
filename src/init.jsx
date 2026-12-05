@@ -8,10 +8,12 @@ import { Notifications } from '@mantine/notifications'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import filter from 'leo-profanity'
 import resources from './locales/ru.js'
-import useUiStore, { DEFAULT_CHANNEL_ID } from './store/uiStore.js'
+import { AuthStoreContext, createAuthStore } from './store/authStore.js'
+import { createUiStore, DEFAULT_CHANNEL_ID, UiStoreContext } from './store/uiStore.js'
+import { ApiContext, createApi } from './api/chatApi.js'
 import App from './App.jsx'
 
-const DEFAULT_SENTRY_DSN = "https://99f039d601524f0eae74f6ba959bf284@panfilovye.bugsink.com/1"
+const DEFAULT_SENTRY_DSN = 'https://bugsink.com'
 
 const init = async (socket) => {
   const sentryDsn = import.meta.env.VITE_SENTRY_DSN || DEFAULT_SENTRY_DSN
@@ -38,6 +40,10 @@ const init = async (socket) => {
       escapeValue: false,
     },
   })
+
+  const authStore = createAuthStore()
+  const uiStore = createUiStore()
+  const api = createApi(authStore)
 
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -78,7 +84,7 @@ const init = async (socket) => {
     queryClient.setQueryData(['messages'], (oldMessages = []) =>
       oldMessages.filter((msg) => msg.channelId !== id),
     )
-    const { currentChannelId, setCurrentChannelId } = useUiStore.getState()
+    const { currentChannelId, setCurrentChannelId } = uiStore.getState()
     if (currentChannelId === id) {
       setCurrentChannelId(DEFAULT_CHANNEL_ID)
     }
@@ -86,14 +92,20 @@ const init = async (socket) => {
 
   return (
     <Sentry.ErrorBoundary fallback={<p>Произошла непредвиденная ошибка</p>}>
-      <I18nextProvider i18n={i18n}>
-        <QueryClientProvider client={queryClient}>
-          <MantineProvider>
-            <Notifications position="top-right" />
-            <App socket={socket} />
-          </MantineProvider>
-        </QueryClientProvider>
-      </I18nextProvider>
+      <AuthStoreContext.Provider value={authStore}>
+        <UiStoreContext.Provider value={uiStore}>
+          <ApiContext.Provider value={api}>
+            <I18nextProvider i18n={i18n}>
+              <QueryClientProvider client={queryClient}>
+                <MantineProvider>
+                  <Notifications position="top-right" />
+                  <App socket={socket} />
+                </MantineProvider>
+              </QueryClientProvider>
+            </I18nextProvider>
+          </ApiContext.Provider>
+        </UiStoreContext.Provider>
+      </AuthStoreContext.Provider>
     </Sentry.ErrorBoundary>
   )
 }

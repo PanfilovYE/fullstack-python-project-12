@@ -5,11 +5,12 @@ import { notifications } from '@mantine/notifications'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import filter from 'leo-profanity'
-import { renameChannel } from '../../api/chatApi.js'
+import { useApi } from '../../api/chatApi.js'
 import useUiStore from '../../store/uiStore.js'
 
 const RenameChannelModal = ({ channels }) => {
   const { t } = useTranslation()
+  const { renameChannel } = useApi()
   const channelId = useUiStore((state) => state.modal.channelId)
   const closeModal = useUiStore((state) => state.closeModal)
   const queryClient = useQueryClient()

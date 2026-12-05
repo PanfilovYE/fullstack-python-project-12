@@ -15,12 +15,13 @@ import {
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useTranslation } from 'react-i18next'
-import { signupUser } from '../api/chatApi.js'
+import { useApi } from '../api/chatApi.js'
 import useAuthStore from '../store/authStore.js'
 import Navbar from '../components/Navbar.jsx'
 
 const SignupPage = () => {
   const { t } = useTranslation()
+  const { signupUser } = useApi()
   const [signupError, setSignupError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const login = useAuthStore((state) => state.login)

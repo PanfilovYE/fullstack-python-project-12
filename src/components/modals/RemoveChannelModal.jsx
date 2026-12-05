@@ -2,11 +2,12 @@ import { Button, Group, Modal, Stack, Text } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { removeChannel } from '../../api/chatApi.js'
+import { useApi } from '../../api/chatApi.js'
 import useUiStore, { DEFAULT_CHANNEL_ID } from '../../store/uiStore.js'
 
 const RemoveChannelModal = () => {
   const { t } = useTranslation()
+  const { removeChannel } = useApi()
   const channelId = useUiStore((state) => state.modal.channelId)
   const currentChannelId = useUiStore((state) => state.currentChannelId)
   const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId)
