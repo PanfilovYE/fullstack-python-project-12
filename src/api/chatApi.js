@@ -1,0 +1,32 @@
+import axios from 'axios'
+import useAuthStore from '../store/authStore.js'
+
+const api = axios.create({
+  baseURL: '/api/v1',
+})
+
+api.interceptors.request.use((config) => {
+  const { token } = useAuthStore.getState()
+  if (token) {
+    return {
+      ...config,
+      headers: {
+        ...config.headers,
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  }
+  return config
+})
+
+export const fetchChannels = async () => {
+  const response = await api.get('/channels')
+  return response.data
+}
+
+export const fetchMessages = async () => {
+  const response = await api.get('/messages')
+  return response.data
+}
+
+export default api
