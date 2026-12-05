@@ -29,4 +29,9 @@ export const fetchMessages = async () => {
   return response.data
 }
 
+export const sendMessage = async (newMessage) => {
+  const response = await api.post('/messages', newMessage)
+  return response.data
+}
+
 export default api

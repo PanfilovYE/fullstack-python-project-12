@@ -12,6 +12,15 @@ const init = async (socket) => {
     },
   })
 
+  socket.on('newMessage', (payload) => {
+    queryClient.setQueryData(['messages'], (oldMessages = []) => {
+      if (oldMessages.some((msg) => msg.id === payload.id)) {
+        return oldMessages
+      }
+      return [...oldMessages, payload]
+    })
+  })
+
   return (
     <QueryClientProvider client={queryClient}>
       <MantineProvider>

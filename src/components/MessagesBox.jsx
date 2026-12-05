@@ -1,9 +1,19 @@
+import { useEffect, useRef, useState } from 'react'
 import { Box, Button, Group, ScrollArea, Stack, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { useQueryClient } from '@tanstack/react-query'
+import { sendMessage } from '../api/chatApi.js'
+import useAuthStore from '../store/authStore.js'
 import useUiStore from '../store/uiStore.js'
 
 const MessagesBox = ({ channels, messages }) => {
+  const [isSending, setIsSending] = useState(false)
+  const inputRef = useRef(null)
+  const messagesEndRef = useRef(null)
+
   const currentChannelId = useUiStore((state) => state.currentChannelId)
+  const username = useAuthStore((state) => state.username)
+  const queryClient = useQueryClient()
 
   const currentChannel = channels.find((channel) => channel.id === currentChannelId)
   const channelMessages = messages.filter((message) => message.channelId === currentChannelId)
@@ -14,8 +24,40 @@ const MessagesBox = ({ channels, messages }) => {
     },
   })
 
-  const handleSubmit = form.onSubmit(() => {
-    // Отправка сообщения будет реализована на следующем шаге
+  useEffect(() => {
+    inputRef.current?.focus()
+  }, [currentChannelId])
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [channelMessages.length])
+
+  const handleSubmit = form.onSubmit(async (values) => {
+    const trimmedBody = values.body.trim()
+    if (!trimmedBody) {
+      return
+    }
+
+    setIsSending(true)
+    try {
+      const savedMessage = await sendMessage({
+        body: trimmedBody,
+        channelId: currentChannelId,
+        username,
+      })
+      queryClient.setQueryData(['messages'], (oldMessages = []) => {
+        if (oldMessages.some((msg) => msg.id === savedMessage.id)) {
+          return oldMessages
+        }
+        return [...oldMessages, savedMessage]
+      })
+      form.reset()
+      inputRef.current?.focus()
+    } catch {
+      // При сетевой ошибке текст остаётся в поле для повторной отправки
+    } finally {
+      setIsSending(false)
+    }
   })
 
   return (
@@ -39,6 +81,7 @@ const MessagesBox = ({ channels, messages }) => {
               <Text span>{message.body}</Text>
             </Box>
           ))}
+          <div ref={messagesEndRef} />
         </Stack>
       </ScrollArea>
 
@@ -46,12 +89,16 @@ const MessagesBox = ({ channels, messages }) => {
         <form onSubmit={handleSubmit}>
           <Group gap="xs">
             <TextInput
+              ref={inputRef}
               flex={1}
               placeholder="Введите сообщение..."
               aria-label="Новое сообщение"
+              disabled={isSending}
               {...form.getInputProps('body')}
             />
-            <Button type="submit">Отправить</Button>
+            <Button type="submit" loading={isSending} disabled={!form.values.body.trim()}>
+              Отправить
+            </Button>
           </Group>
         </form>
       </Box>
