@@ -74,7 +74,7 @@ const MessagesBox = ({ channels, messages }) => {
     <Box flex={1} style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <Box p="md" bg="gray.0" style={{ borderBottom: '1px solid var(--mantine-color-gray-3)' }}>
         <Text fw={700} size="sm">
-          # {currentChannel?.name ?? ''}
+          {currentChannel?.name ?? ''}
         </Text>
         <Text c="dimmed" size="xs">
           {t('messages.count', { count: channelMessages.length })}
