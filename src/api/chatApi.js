@@ -19,6 +19,16 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+export const loginUser = async (credentials) => {
+  const response = await api.post('/login', credentials)
+  return response.data
+}
+
+export const signupUser = async (credentials) => {
+  const response = await api.post('/signup', credentials)
+  return response.data
+}
+
 export const fetchChannels = async () => {
   const response = await api.get('/channels')
   return response.data

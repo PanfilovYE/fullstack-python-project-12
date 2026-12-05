@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import { Link, useNavigate } from 'react-router-dom'
 import {
+  Anchor,
+  Box,
   Button,
   Center,
   Container,
@@ -13,7 +14,9 @@ import {
   Title,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { loginUser } from '../api/chatApi.js'
 import useAuthStore from '../store/authStore.js'
+import Navbar from '../components/Navbar.jsx'
 
 const LoginPage = () => {
   const [authError, setAuthError] = useState('')
@@ -32,8 +35,8 @@ const LoginPage = () => {
     setAuthError('')
     setIsSubmitting(true)
     try {
-      const response = await axios.post('/api/v1/login', values)
-      login(response.data)
+      const data = await loginUser(values)
+      login(data)
       navigate('/')
     } catch (error) {
       if (error.response?.status === 401) {
@@ -47,43 +50,53 @@ const LoginPage = () => {
   })
 
   return (
-    <Center mih="100vh" bg="gray.0">
-      <Container size={420} w="100%">
-        <Paper withBorder shadow="md" p={30} radius="md">
-          <Title order={2} ta="center" mb="lg">
-            Войти
-          </Title>
-          <form onSubmit={handleSubmit}>
-            <Stack>
-              <TextInput
-                label="Ваш ник"
-                placeholder="Ваш ник"
-                required
-                disabled={isSubmitting}
-                error={Boolean(authError)}
-                {...form.getInputProps('username')}
-              />
-              <PasswordInput
-                label="Пароль"
-                placeholder="Пароль"
-                required
-                disabled={isSubmitting}
-                error={Boolean(authError)}
-                {...form.getInputProps('password')}
-              />
-              {authError && (
-                <Text c="red" size="sm">
-                  {authError}
-                </Text>
-              )}
-              <Button type="submit" fullWidth mt="md" loading={isSubmitting}>
-                Войти
-              </Button>
-            </Stack>
-          </form>
-        </Paper>
-      </Container>
-    </Center>
+    <Box mih="100vh" bg="gray.0" style={{ display: 'flex', flexDirection: 'column' }}>
+      <Navbar />
+      <Center flex={1} py="xl">
+        <Container size={420} w="100%">
+          <Paper withBorder shadow="md" p={30} radius="md">
+            <Title order={2} ta="center" mb="lg">
+              Войти
+            </Title>
+            <form onSubmit={handleSubmit}>
+              <Stack>
+                <TextInput
+                  label="Ваш ник"
+                  placeholder="Ваш ник"
+                  required
+                  data-autofocus
+                  disabled={isSubmitting}
+                  error={Boolean(authError)}
+                  {...form.getInputProps('username')}
+                />
+                <PasswordInput
+                  label="Пароль"
+                  placeholder="Пароль"
+                  required
+                  disabled={isSubmitting}
+                  error={Boolean(authError)}
+                  {...form.getInputProps('password')}
+                />
+                {authError && (
+                  <Text c="red" size="sm">
+                    {authError}
+                  </Text>
+                )}
+                <Button type="submit" fullWidth mt="md" loading={isSubmitting}>
+                  Войти
+                </Button>
+              </Stack>
+            </form>
+            <Text ta="center" mt="md" size="sm">
+              Нет аккаунта?{' '}
+              <Anchor component={Link} to="/signup">
+                Регистрация
+              </Anchor>
+            </Text>
+          </Paper>
+        </Container>
+      </Center>
+    </Box>
   )
 }
 
