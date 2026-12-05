@@ -4,6 +4,7 @@ import { useForm } from '@mantine/form'
 import { notifications } from '@mantine/notifications'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import filter from 'leo-profanity'
 import { sendMessage } from '../api/chatApi.js'
 import useAuthStore from '../store/authStore.js'
 import useUiStore from '../store/uiStore.js'
@@ -43,8 +44,9 @@ const MessagesBox = ({ channels, messages }) => {
 
     setIsSending(true)
     try {
+      const cleanedBody = filter.clean(trimmedBody)
       const savedMessage = await sendMessage({
-        body: trimmedBody,
+        body: cleanedBody,
         channelId: currentChannelId,
         username,
       })
@@ -84,7 +86,7 @@ const MessagesBox = ({ channels, messages }) => {
               <Text span fw={700}>
                 {message.username}:{' '}
               </Text>
-              <Text span>{message.body}</Text>
+              <Text span>{filter.clean(message.body)}</Text>
             </Box>
           ))}
           <div ref={messagesEndRef} />

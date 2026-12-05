@@ -4,6 +4,7 @@ import { useForm } from '@mantine/form'
 import { notifications } from '@mantine/notifications'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import filter from 'leo-profanity'
 import { renameChannel } from '../../api/chatApi.js'
 import useUiStore from '../../store/uiStore.js'
 
@@ -26,7 +27,8 @@ const RenameChannelModal = ({ channels }) => {
         if (trimmed.length < 3 || trimmed.length > 20) {
           return t('validation.range3to20')
         }
-        if (channels.some((ch) => ch.name === trimmed && ch.id !== channelId)) {
+        const cleaned = filter.clean(trimmed)
+        if (channels.some((ch) => (ch.name === trimmed || ch.name === cleaned) && ch.id !== channelId)) {
           return t('validation.unique')
         }
         return null
@@ -62,7 +64,8 @@ const RenameChannelModal = ({ channels }) => {
   })
 
   const handleSubmit = form.onSubmit((values) => {
-    mutation.mutate({ id: channelId, name: values.name.trim() })
+    const cleanedName = filter.clean(values.name.trim())
+    mutation.mutate({ id: channelId, name: cleanedName })
   })
 
   return (

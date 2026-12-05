@@ -3,6 +3,7 @@ import { useForm } from '@mantine/form'
 import { notifications } from '@mantine/notifications'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import filter from 'leo-profanity'
 import { createChannel } from '../../api/chatApi.js'
 import useUiStore from '../../store/uiStore.js'
 
@@ -22,7 +23,8 @@ const AddChannelModal = ({ channels }) => {
         if (trimmed.length < 3 || trimmed.length > 20) {
           return t('validation.range3to20')
         }
-        if (channels.some((ch) => ch.name === trimmed)) {
+        const cleaned = filter.clean(trimmed)
+        if (channels.some((ch) => ch.name === trimmed || ch.name === cleaned)) {
           return t('validation.unique')
         }
         return null
@@ -55,7 +57,8 @@ const AddChannelModal = ({ channels }) => {
   })
 
   const handleSubmit = form.onSubmit((values) => {
-    mutation.mutate(values.name.trim())
+    const cleanedName = filter.clean(values.name.trim())
+    mutation.mutate(cleanedName)
   })
 
   return (
